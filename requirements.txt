@@ -1,0 +1,14 @@
+# Core dependencies
+psutil>=5.9.0
+pyyaml>=6.0.0
+
+# Development dependencies (optional)
+pytest>=7.0.0
+pytest-cov>=4.0.0
+black>=22.0.0
+flake8>=5.0.0
+mypy>=1.0.0
+
+# System requirements (install separately):
+# - tmux (system package)
+# - git (system package)

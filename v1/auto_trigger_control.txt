@@ -1,0 +1,1 @@
+0 */1 * * * cd /auto_trigger && bash -c '/usr/local/bin/python scripts/auto_trigger.py --output /tmp/task_list.txt && bash /auto_trigger/scripts/auto_trigger_tmux_command.sh /tmp/task_list.txt && bash /auto_trigger/scripts/auto_trigger_tmux_command.sh /tmp/task_list.txt && rm -f /tmp/task_list.txt' >> /var/log/cron.log 2>&1

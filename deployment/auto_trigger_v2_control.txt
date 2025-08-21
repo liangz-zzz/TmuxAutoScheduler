@@ -1,0 +1,9 @@
+# Auto Trigger v2.0 Cron Configuration
+# Runs every hour at minute 0
+0 */1 * * * cd /auto_trigger && /usr/local/bin/python scripts/auto_trigger/auto_trigger_v2.py >> /var/log/auto_trigger.log 2>&1
+
+# Alternative: Run every 30 minutes
+# */30 * * * * cd /auto_trigger && /usr/local/bin/python scripts/auto_trigger/auto_trigger_v2.py >> /var/log/auto_trigger.log 2>&1
+
+# Alternative: Use scheduler daemon (recommended for production)
+# @reboot cd /auto_trigger && /usr/local/bin/python scripts/auto_trigger/scheduler.py --daemon >> /var/log/auto_trigger_scheduler.log 2>&1

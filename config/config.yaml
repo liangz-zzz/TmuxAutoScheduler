@@ -1,0 +1,104 @@
+# Auto Trigger System Configuration
+# This file contains all configuration options for the auto_trigger system
+
+# Git-related configuration
+git:
+  base_branch: "main"
+  worktree_base: "../auto_trigger_workspaces"
+  remote_name: "origin"
+  auto_fetch: false
+  auto_rebase: false
+  cleanup_stale_worktrees_hours: 24
+
+# Tmux session management
+tmux:
+  max_sessions: 10
+  session_ttl_hours: 24
+  startup_delay: 1.5
+  command_delay: 1.5
+  cleanup_old_sessions: true
+  send_enter_twice: true
+
+# Scheduling configuration
+scheduling:
+  check_interval_cron: "*/1 * * * *"  # Every Minute Only for debug
+  # check_interval_cron: "0 */1 * * *"  # Every hour
+  time_format: "%Y%m%d%H%M%S"
+  enable_scheduling: true
+  timezone: "UTC"
+
+# Security settings
+security:
+  allowed_file_extensions: [".md"]
+  allowed_directory_prefixes: ["docs/feature", "docs/debug"]
+  max_file_path_length: 500
+  max_branch_name_length: 100
+  max_command_length: 1000
+  validate_commands: true
+  sanitize_inputs: true
+
+# Logging configuration
+logging:
+  level: "DEBUG"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: null  # Set to a path to enable file logging
+  max_file_size_mb: 10
+  backup_count: 5
+  enable_structured_logging: false
+
+# Monitoring and metrics
+monitoring:
+  enable_metrics: false
+  metrics_port: 8090
+  enable_health_checks: true
+  health_check_interval: 300  # seconds
+  alert_on_failures: true
+  max_error_rate: 0.1  # 10%
+
+# Resource management
+resources:
+  max_concurrent_operations: 5
+  operation_timeout_seconds: 300  # 5 minutes
+  cleanup_interval_hours: 6
+  max_disk_usage_mb: 1000
+  enable_resource_monitoring: true
+
+# Trigger type configurations
+trigger_types:
+  debug:
+    root: "docs/debug"
+    claude_command: "git reset --hard origin/main && IS_SANDBOX=1 claude --dangerously-skip-permissions"
+    inner_command: "/status"
+    description: "Debug implementation"
+    enabled: true
+    max_concurrent: 3
+    timeout_minutes: 30
+
+  feature:
+    root: "docs/feature"
+    claude_command: "git reset --hard origin/main && IS_SANDBOX=1 claude --dangerously-skip-permissions"
+    inner_command: "/sc:implement {filename}, submit you commit and PR --with-tests"
+    description: "Feature implementation trigger"
+    enabled: true
+    max_concurrent: 3
+    timeout_minutes: 30
+  
+  # Example: Additional trigger type for bug fixes
+  # bugfix:
+  #   root: "docs/bugfix"
+  #   claude_command: "export IS_SANDBOX=1 && git reset --hard origin/main && claude --dangerously-skip-permissions"
+  #   inner_command: "/sc:fix {filename} --with-tests"
+  #   description: "Bug fix trigger"
+  #   enabled: true
+  #   max_concurrent: 2
+  #   timeout_minutes: 20
+  
+  # Example: Documentation trigger
+  # docs:
+  #   root: "docs/documentation"
+  #   claude_command: "export IS_SANDBOX=1 && git reset --hard origin/main && claude --dangerously-skip-permissions"
+  #   inner_command: "/sc:document {filename}"
+  #   description: "Documentation generation trigger"
+  #   enabled: true
+  #   max_concurrent: 1
+  #   timeout_minutes: 15
