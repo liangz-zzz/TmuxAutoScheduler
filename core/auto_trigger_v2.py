@@ -158,6 +158,8 @@ class AutoTriggerSystem:
             # Skip worktree creation if it already exists, but continue session processing
             if branch_exists or worktree_exists:
                 self.monitoring.logger.info(f"Branch or worktree already exists for {file_path}, skipping creation but continuing session processing")
+                # Still copy trigger file if worktree exists but file doesn't
+                self._copy_trigger_file_to_worktree(file_info, str(worktree_path))
             else:
                 # Ensure worktree base exists
                 worktree_base.mkdir(parents=True, exist_ok=True)
@@ -168,6 +170,9 @@ class AutoTriggerSystem:
                     branch_name,
                     self.config.git.base_branch
                 )
+                
+                # Copy trigger file to worktree
+                self._copy_trigger_file_to_worktree(file_info, str(worktree_path))
                 
                 # Register worktree as managed resource
                 resource = ManagedResource(
@@ -206,6 +211,39 @@ class AutoTriggerSystem:
             self.monitoring.end_operation("create_worktree", operation_id, False, error=str(e))
             self.monitoring.record_error("create_worktree", e)
             return None
+    
+    def _copy_trigger_file_to_worktree(self, file_info, worktree_path: str) -> bool:
+        """Copy trigger file's entire directory to worktree."""
+        try:
+            import shutil
+            
+            # Get the directory containing the trigger file
+            trigger_file_path = Path(file_info.path)
+            trigger_dir = trigger_file_path.parent  # e.g., docs/feature/20250108120000
+            
+            # Get source directory path (relative to project root)
+            source_dir = Path(self.file_scanner.project_path) / trigger_dir
+            
+            # Create destination directory path in worktree
+            dest_dir = Path(worktree_path) / trigger_dir
+            
+            # Copy the entire directory
+            if source_dir.exists() and source_dir.is_dir():
+                # Remove destination if it exists to ensure clean copy
+                if dest_dir.exists():
+                    shutil.rmtree(dest_dir)
+                
+                # Copy the entire directory tree
+                shutil.copytree(source_dir, dest_dir)
+                self.monitoring.logger.info(f"Copied trigger directory {trigger_dir} to worktree {worktree_path}")
+                return True
+            else:
+                self.monitoring.logger.warning(f"Source trigger directory not found: {source_dir}")
+                return False
+                
+        except Exception as e:
+            self.monitoring.logger.error(f"Failed to copy trigger directory for {file_info.path} to worktree: {e}")
+            return False
     
     def process_files_by_category(self, categorized_files: Dict[str, List]) -> List[SessionCommand]:
         """Process files and create session commands."""
